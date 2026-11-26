@@ -12,9 +12,10 @@ team actually asks:
 · [PDF](article/uplift_article.pdf) · [LinkedIn carousel](article/uplift_carousel.pdf)
 
 🌐 **Live page:** the self-contained [`index.html`](index.html) renders the full
-article — enable **GitHub Pages** (Settings → Pages → *Deploy from branch* →
+article
+<!-- — enable **GitHub Pages** (Settings → Pages → *Deploy from branch* →
 `main` / `/root`) to serve it at `https://<user>.github.io/<repo>/`.
-
+-->
 ---
 
 ## Results at a glance
@@ -91,8 +92,8 @@ Criteo/
 ## Data
 
 The raw dataset (**~297 MB**, 13,979,592 rows) is **not committed** — it exceeds
-GitHub's file limit and is licensed **CC-BY-NC-SA-4.0** (non-commercial). Download
-it yourself and drop it in the repo root as `criteo-research-uplift-v2.1.csv.gz`:
+GitHub's file limit. The dataset is licensed **CC-BY-NC-SA-4.0** (non-commercial). 
+It can be downloaded and dropped in the repo root as `criteo-research-uplift-v2.1.csv.gz`:
 
 - Source: [Criteo AI Lab — Uplift Modeling dataset](https://ailab.criteo.com/criteo-uplift-prediction-dataset/)
   (mirrored on the Hugging Face Hub as `criteo/criteo-research-uplift-v2.1`).
