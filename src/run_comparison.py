@@ -16,6 +16,7 @@ Produces (tagged by <sample>_<outcome>):
     results/figures/estimator_agreement_*.png
     results/figures/uplift_deciles_*.png
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,8 +48,9 @@ def ate(treatment, outcome) -> float:
     return float(outcome[t].mean() - outcome[~t].mean())
 
 
-def run(sample: str, outcome: str, cv: int, cf_estimators: int,
-        train_cap: int | None, eval_cap: int) -> None:
+def run(
+    sample: str, outcome: str, cv: int, cf_estimators: int, train_cap: int | None, eval_cap: int
+) -> None:
     tag = f"{sample}_{outcome}"
     df = load(sample)
     X = df[C.FEATURES].to_numpy(np.float32)
@@ -72,7 +74,7 @@ def run(sample: str, outcome: str, cv: int, cf_estimators: int,
 
     estimators = build_estimators(cv=cv, cf_estimators=cf_estimators, random_state=C.RANDOM_STATE)
 
-    cate = {}            # name -> CATE vector on eval
+    cate = {}  # name -> CATE vector on eval
     qini_rows = []
     timings = {}
     for name, est in estimators.items():
@@ -83,9 +85,15 @@ def run(sample: str, outcome: str, cv: int, cf_estimators: int,
         timings[name] = dt
         cate[name] = tau
         qc = qini_coefficient(tau, T_ev, Y_ev)
-        qini_rows.append({"estimator": name, "qini_coefficient": qc,
-                          "cate_mean": float(tau.mean()), "cate_std": float(tau.std()),
-                          "fit_seconds": round(dt, 1)})
+        qini_rows.append(
+            {
+                "estimator": name,
+                "qini_coefficient": qc,
+                "cate_mean": float(tau.mean()),
+                "cate_std": float(tau.std()),
+                "fit_seconds": round(dt, 1),
+            }
+        )
         print(f"      qini={qc:.4f}  mean_cate={tau.mean():.5f}  ({dt:.1f}s)")
 
     # ---- Tables ---------------------------------------------------------
@@ -96,9 +104,19 @@ def run(sample: str, outcome: str, cv: int, cf_estimators: int,
     summ = []
     for name, tau in cate.items():
         qs = np.quantile(tau, [0.05, 0.25, 0.5, 0.75, 0.95])
-        summ.append({"estimator": name, "mean": tau.mean(), "std": tau.std(),
-                     "p05": qs[0], "p25": qs[1], "median": qs[2], "p75": qs[3], "p95": qs[4],
-                     "pct_negative": float((tau < 0).mean())})
+        summ.append(
+            {
+                "estimator": name,
+                "mean": tau.mean(),
+                "std": tau.std(),
+                "p05": qs[0],
+                "p25": qs[1],
+                "median": qs[2],
+                "p75": qs[3],
+                "p95": qs[4],
+                "pct_negative": float((tau < 0).mean()),
+            }
+        )
     pd.DataFrame(summ).to_csv(C.TAB_DIR / f"cate_summary_{tag}.csv", index=False)
 
     # Pairwise Spearman rank correlation of CATE estimates
@@ -172,8 +190,9 @@ def _fig_agreement(corr_df, tag):
     ax.set_yticklabels(corr_df.index, fontsize=8)
     for i in range(len(corr_df)):
         for j in range(len(corr_df)):
-            ax.text(j, i, f"{corr_df.values[i, j]:.2f}", ha="center", va="center",
-                    color="w", fontsize=7)
+            ax.text(
+                j, i, f"{corr_df.values[i, j]:.2f}", ha="center", va="center", color="w", fontsize=7
+            )
     fig.colorbar(im, ax=ax, label="Spearman rank correlation of CATE")
     ax.set_title(f"Estimator agreement — {tag}")
     plt.tight_layout()
@@ -203,8 +222,12 @@ def main():
     ap.add_argument("--outcome", choices=C.OUTCOMES, default=C.PRIMARY_OUTCOME)
     ap.add_argument("--cv", type=int, default=3)
     ap.add_argument("--cf-estimators", type=int, default=400)
-    ap.add_argument("--train-cap", type=int, default=None,
-                    help="cap training rows (recommended for full-data causal forest)")
+    ap.add_argument(
+        "--train-cap",
+        type=int,
+        default=None,
+        help="cap training rows (recommended for full-data causal forest)",
+    )
     ap.add_argument("--eval-cap", type=int, default=1_000_000)
     args = ap.parse_args()
     run(args.sample, args.outcome, args.cv, args.cf_estimators, args.train_cap, args.eval_cap)

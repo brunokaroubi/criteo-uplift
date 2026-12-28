@@ -17,6 +17,7 @@ the top-k. The random-targeting baseline is the straight line from (0,0) to
 normalised by the area of the "perfect" reference so it is comparable across
 outcomes and samples.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -55,8 +56,8 @@ def qini_coefficient(score: np.ndarray, treatment: np.ndarray, outcome: np.ndarr
     """
     x, q = qini_curve(score, treatment, outcome)
     q_end = q[-1]
-    area_model = _trapz(q, x)                   # area under Qini curve
-    area_random = 0.5 * q_end * x[-1]           # triangle under random line
+    area_model = _trapz(q, x)  # area under Qini curve
+    area_random = 0.5 * q_end * x[-1]  # triangle under random line
     # Normalise by the random-line area magnitude so the number is comparable
     # across outcomes with different base rates; guard tiny/zero endpoints.
     denom = abs(area_random) if abs(area_random) > 1e-12 else 1.0

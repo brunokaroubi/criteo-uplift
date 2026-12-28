@@ -6,11 +6,11 @@ Produces:
 
     python -m src.build_html
 """
+
 from __future__ import annotations
 
 import base64
 import re
-from pathlib import Path
 
 import markdown
 
@@ -138,11 +138,12 @@ def wrap_figures(html: str) -> str:
     def repl(m):
         counter["n"] += 1
         alt, src = m.group("alt"), m.group("src")
-        return (f'<figure><img alt="{alt}" src="{src}"/>'
-                f'<figcaption><b>Fig {counter["n"]}</b>{alt}</figcaption></figure>')
+        return (
+            f'<figure><img alt="{alt}" src="{src}"/>'
+            f"<figcaption><b>Fig {counter['n']}</b>{alt}</figcaption></figure>"
+        )
 
-    return re.sub(r'<p><img alt="(?P<alt>[^"]*)" src="(?P<src>[^"]+)"\s*/?></p>',
-                  repl, html)
+    return re.sub(r'<p><img alt="(?P<alt>[^"]*)" src="(?P<src>[^"]+)"\s*/?></p>', repl, html)
 
 
 def embed_images(html: str) -> str:
@@ -153,26 +154,29 @@ def embed_images(html: str) -> str:
             return m.group(0)
         b64 = base64.b64encode(p.read_bytes()).decode()
         return m.group(0).replace(src, f"data:image/png;base64,{b64}")
+
     return re.sub(r'<img[^>]*src="(?P<src>[^"]+)"[^>]*>', repl, html)
 
 
 def build_masthead(html: str) -> str:
     """Wrap the leading <h1> + italic subtitle paragraph into a masthead header."""
-    m = re.search(r'<h1>(?P<title>.*?)</h1>\s*<p><em>(?P<sub>.*?)</em></p>',
-                  html, flags=re.DOTALL)
+    m = re.search(r"<h1>(?P<title>.*?)</h1>\s*<p><em>(?P<sub>.*?)</em></p>", html, flags=re.DOTALL)
     if not m:
         return html
-    header = (f'<header class="masthead"><p class="eyebrow">{EYEBROW}</p>'
-              f'<h1>{m.group("title")}</h1>'
-              f'<p class="subtitle">{m.group("sub")}</p></header>')
-    return html[:m.start()] + header + html[m.end():]
+    header = (
+        f'<header class="masthead"><p class="eyebrow">{EYEBROW}</p>'
+        f"<h1>{m.group('title')}</h1>"
+        f'<p class="subtitle">{m.group("sub")}</p></header>'
+    )
+    return html[: m.start()] + header + html[m.end() :]
 
 
 def main() -> None:
     md_text = MD.read_text(encoding="utf-8")
     body = markdown.markdown(md_text, extensions=["tables", "fenced_code", "sane_lists"])
-    body = re.sub(r"(<table>.*?</table>)", r'<div class="table-wrap">\1</div>', body,
-                  flags=re.DOTALL)
+    body = re.sub(
+        r"(<table>.*?</table>)", r'<div class="table-wrap">\1</div>', body, flags=re.DOTALL
+    )
     body = wrap_figures(body)
     body = build_masthead(body)
 
@@ -180,27 +184,33 @@ def main() -> None:
 
     # lightweight preview: images by URL (fast to render in a browser pane)
     preview_body = body.replace("../results/figures/", "/results/figures/")
-    preview = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-               f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-               f'<title>{title}</title>{STYLE}</head><body>'
-               f'<div class="wrap">\n{preview_body}\n</div></body></html>')
+    preview = (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>{title}</title>{STYLE}</head><body>"
+        f'<div class="wrap">\n{preview_body}\n</div></body></html>'
+    )
     (C.ROOT / "article" / "uplift_preview.html").write_text(preview, encoding="utf-8")
 
     body = embed_images(body)
     frag = f"<title>{title}</title>\n" + STYLE + f'<div class="wrap">\n{body}\n</div>'
     HTML_FRAG.write_text(frag, encoding="utf-8")
 
-    full = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>From ATE to CATE — Criteo Uplift</title>{STYLE}</head>'
-            f'<body>{frag}</body></html>')
+    full = (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>From ATE to CATE — Criteo Uplift</title>{STYLE}</head>"
+        f"<body>{frag}</body></html>"
+    )
     HTML_FULL.write_text(full, encoding="utf-8")
 
     # Root index.html for GitHub Pages (self-contained, same content as the full doc)
     (C.ROOT / "index.html").write_text(full, encoding="utf-8")
 
-    print(f"wrote {HTML_FRAG.name} ({len(frag):,} bytes), {HTML_FULL.name} "
-          f"({len(full):,} bytes), and index.html for GitHub Pages")
+    print(
+        f"wrote {HTML_FRAG.name} ({len(frag):,} bytes), {HTML_FULL.name} "
+        f"({len(full):,} bytes), and index.html for GitHub Pages"
+    )
 
 
 if __name__ == "__main__":
