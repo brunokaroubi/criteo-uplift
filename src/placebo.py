@@ -14,6 +14,7 @@ Usage
 -----
     python -m src.placebo --sample dev --outcome visit --n-perm 20
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,6 @@ from . import config as C
 from .estimators import build_estimators, fit_effect
 from .uplift_metrics import qini_coefficient
 
-
 # Default estimators for the placebo (flexible ones are the interesting stress test)
 PLACEBO_ESTIMATORS = ["Causal Forest", "DR-learner", "T-learner"]
 
@@ -40,8 +40,16 @@ def _subset(estimators: dict, names: list[str]) -> dict:
     return {k: estimators[k] for k in names if k in estimators}
 
 
-def run(sample: str, outcome: str, n_perm: int, cv: int, cf_estimators: int,
-        train_cap: int | None, eval_cap: int, names: list[str]) -> None:
+def run(
+    sample: str,
+    outcome: str,
+    n_perm: int,
+    cv: int,
+    cf_estimators: int,
+    train_cap: int | None,
+    eval_cap: int,
+    names: list[str],
+) -> None:
     tag = f"{sample}_{outcome}"
     path = C.DEV_PARQUET if sample == "dev" else C.FULL_PARQUET
     df = pd.read_parquet(path)
@@ -74,28 +82,30 @@ def run(sample: str, outcome: str, n_perm: int, cv: int, cf_estimators: int,
     placebo = {name: [] for name in real}
     for p in range(n_perm):
         t0 = time.time()
-        T_perm = rng.permutation(T_tr)                 # break W<->(X,Y) link
+        T_perm = rng.permutation(T_tr)  # break W<->(X,Y) link
         ests = _subset(build_estimators(cv, cf_estimators, C.RANDOM_STATE + p), names)
         for name, est in ests.items():
             tau = fit_effect(name, est, X_tr, T_perm, Y_tr, X_ev)
             # evaluate against the REAL eval labels: a placebo-trained ranker
             # should not sort real uplift, so Qini ~ 0
             placebo[name].append(qini_coefficient(tau, T_ev, Y_ev))
-        print(f"[placebo] perm {p+1}/{n_perm} done ({time.time()-t0:.1f}s)")
+        print(f"[placebo] perm {p + 1}/{n_perm} done ({time.time() - t0:.1f}s)")
 
     # ---- Save -----------------------------------------------------------
     rows = []
     for name in real:
         arr = np.array(placebo[name])
-        rows.append({
-            "estimator": name,
-            "real_qini": real[name],
-            "placebo_mean": arr.mean(),
-            "placebo_std": arr.std(),
-            "placebo_p95": np.quantile(arr, 0.95),
-            "z_vs_placebo": (real[name] - arr.mean()) / (arr.std() + 1e-9),
-            "n_perm": n_perm,
-        })
+        rows.append(
+            {
+                "estimator": name,
+                "real_qini": real[name],
+                "placebo_mean": arr.mean(),
+                "placebo_std": arr.std(),
+                "placebo_p95": np.quantile(arr, 0.95),
+                "z_vs_placebo": (real[name] - arr.mean()) / (arr.std() + 1e-9),
+                "n_perm": n_perm,
+            }
+        )
     out = pd.DataFrame(rows)
     out.to_csv(C.TAB_DIR / f"placebo_{tag}.csv", index=False)
     print("\n[placebo] summary:\n", out.to_string(index=False))
@@ -104,11 +114,23 @@ def run(sample: str, outcome: str, n_perm: int, cv: int, cf_estimators: int,
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for i, name in enumerate(real):
         arr = np.array(placebo[name])
-        ax.scatter(np.full_like(arr, i, dtype=float) + rng.uniform(-0.06, 0.06, len(arr)),
-                   arr, s=18, alpha=0.6, color="0.5",
-                   label="Placebo perms" if i == 0 else None)
-        ax.scatter([i], [real[name]], s=90, marker="D", color="crimson", zorder=3,
-                   label="Real labels" if i == 0 else None)
+        ax.scatter(
+            np.full_like(arr, i, dtype=float) + rng.uniform(-0.06, 0.06, len(arr)),
+            arr,
+            s=18,
+            alpha=0.6,
+            color="0.5",
+            label="Placebo perms" if i == 0 else None,
+        )
+        ax.scatter(
+            [i],
+            [real[name]],
+            s=90,
+            marker="D",
+            color="crimson",
+            zorder=3,
+            label="Real labels" if i == 0 else None,
+        )
     ax.axhline(0, color="k", lw=0.8)
     ax.set_xticks(range(len(real)))
     ax.set_xticklabels(list(real.keys()), fontsize=9)
@@ -129,12 +151,23 @@ def main():
     ap.add_argument("--cf-estimators", type=int, default=200)
     ap.add_argument("--train-cap", type=int, default=None)
     ap.add_argument("--eval-cap", type=int, default=1_000_000)
-    ap.add_argument("--estimators", default=",".join(PLACEBO_ESTIMATORS),
-                    help="comma-separated estimator names to test")
+    ap.add_argument(
+        "--estimators",
+        default=",".join(PLACEBO_ESTIMATORS),
+        help="comma-separated estimator names to test",
+    )
     args = ap.parse_args()
     names = [s.strip() for s in args.estimators.split(",") if s.strip()]
-    run(args.sample, args.outcome, args.n_perm, args.cv, args.cf_estimators,
-        args.train_cap, args.eval_cap, names)
+    run(
+        args.sample,
+        args.outcome,
+        args.n_perm,
+        args.cv,
+        args.cf_estimators,
+        args.train_cap,
+        args.eval_cap,
+        names,
+    )
 
 
 if __name__ == "__main__":

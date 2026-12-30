@@ -7,11 +7,11 @@ Outputs
 data/processed/criteo_full.parquet : all ~14M rows, float32 features, int8 labels
 data/processed/criteo_dev.parquet  : stratified 500k subsample for development
 """
+
 from __future__ import annotations
 
 import time
 
-import numpy as np
 import pandas as pd
 
 from . import config as C
@@ -34,7 +34,7 @@ def build_full() -> pd.DataFrame:
         print(f"  chunk {i}: {len(ch):,} rows (cum {sum(len(c) for c in chunks):,})")
     df = pd.concat(chunks, ignore_index=True)
     df.to_parquet(C.FULL_PARQUET, index=False)
-    print(f"[prepare] wrote {C.FULL_PARQUET} ({len(df):,} rows) in {time.time()-t0:.1f}s")
+    print(f"[prepare] wrote {C.FULL_PARQUET} ({len(df):,} rows) in {time.time() - t0:.1f}s")
     return df
 
 

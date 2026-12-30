@@ -7,6 +7,7 @@ Design: same "quant working-paper" identity as the article — cool-slate paper,
 garnet accent, serif headlines, mono labels — with dark title/takeaway slides
 bracketing light data slides for scroll-stopping rhythm.
 """
+
 from __future__ import annotations
 
 import base64
@@ -14,7 +15,7 @@ import base64
 from . import config as C
 
 OUT = C.ROOT / "article" / "carousel.html"
-FOOTER_NAME = "Bruno Karoubi"          # <-- edit to taste before exporting
+FOOTER_NAME = "Bruno Karoubi"  # <-- edit to taste before exporting
 
 
 def fig(name: str) -> str:
@@ -109,7 +110,7 @@ def slides() -> str:
     <section class="slide light">
       <p class="eyebrow">01 &middot; Targeting</p>
       <h2>You don't need to treat everyone.</h2>
-      <div class="figwrap"><img src="{fig('qini_curves_full_visit.png')}"/></div>
+      <div class="figwrap"><img src="{fig("qini_curves_full_visit.png")}"/></div>
       <p class="caption">The top <b>10%</b> of users by predicted uplift carry <b>~82%</b>
       of the incremental visits. Half the audience is dead weight — and invisible if
       you only look at the average effect.</p>
@@ -137,7 +138,7 @@ def slides() -> str:
     <section class="slide light">
       <p class="eyebrow">03 &middot; The twist</p>
       <h2>The disagreement was a sample-size illusion.</h2>
-      <div class="figwrap"><img src="{fig('scaling_qini_visit.png')}"/></div>
+      <div class="figwrap"><img src="{fig("scaling_qini_visit.png")}"/></div>
       <p class="caption">From 500k to 4M rows the estimators converge — the gap between
       best and worst shrinks <b>0.43 &rarr; 0.12</b>. Estimator choice matters most
       exactly when you have the <b>least</b> data.</p>
@@ -148,7 +149,7 @@ def slides() -> str:
     <section class="slide light">
       <p class="eyebrow">04 &middot; The rigor check</p>
       <h2>Shuffle the treatment. A real model finds nothing.</h2>
-      <div class="figwrap"><img src="{fig('placebo_full_visit.png')}"/></div>
+      <div class="figwrap"><img src="{fig("placebo_full_visit.png")}"/></div>
       <p class="caption">The DR-learner vs. its own placebo null: <b>z = 1.4</b> at 500k
       (fails) &rarr; <b>z = 7.0</b> at 4M (passes). It was never overfitting —
       it was <b>under-powered</b>.</p>
@@ -172,8 +173,10 @@ def slides() -> str:
 
 
 def main() -> None:
-    html = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            f'<title>Uplift carousel</title>{CSS}</head><body>{slides()}</body></html>')
+    html = (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f"<title>Uplift carousel</title>{CSS}</head><body>{slides()}</body></html>"
+    )
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT} ({len(html):,} bytes)")
 

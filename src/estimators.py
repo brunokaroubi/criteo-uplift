@@ -12,6 +12,7 @@ Treatment is the randomized `treatment` flag (intent-to-treat); because
 assignment is randomized the propensity is ~0.85 everywhere, which the
 propensity models recover empirically.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -21,8 +22,9 @@ from sklearn.ensemble import (
 )
 
 # Keep base learners modest so the full-data run stays tractable.
-_HGB_KW = dict(max_iter=200, learning_rate=0.08, max_leaf_nodes=31,
-               min_samples_leaf=200, early_stopping=False)
+_HGB_KW = dict(
+    max_iter=200, learning_rate=0.08, max_leaf_nodes=31, min_samples_leaf=200, early_stopping=False
+)
 
 
 def _reg():
@@ -35,9 +37,9 @@ def _clf():
 
 def build_estimators(cv: int = 3, cf_estimators: int = 400, random_state: int = 0) -> dict:
     """Return {name: unfitted econml estimator}. `cv` controls cross-fitting folds."""
-    from econml.metalearners import SLearner, TLearner, XLearner
-    from econml.dr import DRLearner
     from econml.dml import CausalForestDML, NonParamDML
+    from econml.dr import DRLearner
+    from econml.metalearners import SLearner, TLearner, XLearner
 
     est = {}
 

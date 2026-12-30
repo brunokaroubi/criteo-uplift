@@ -1,7 +1,8 @@
 """Print paste-ready article numbers from a completed run's result tables.
 
-    python -m src.report_numbers --sample dev --outcome visit
+python -m src.report_numbers --sample dev --outcome visit
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,7 +15,6 @@ from . import config as C
 
 def targeting_stat(tag: str) -> None:
     """From the best estimator's CATE, report how much lift the top-k% captures."""
-    cate = pd.read_parquet(C.TAB_DIR / f"cate_eval_{tag}.parquet")
     qini = pd.read_csv(C.TAB_DIR / f"qini_coefficients_{tag}.csv")
     best = qini.sort_values("qini_coefficient", ascending=False)["estimator"].iloc[0]
     dec = pd.read_csv(C.TAB_DIR / f"uplift_deciles_{tag}.csv")
@@ -25,7 +25,9 @@ def targeting_stat(tag: str) -> None:
     cum = np.cumsum(up) / total if total > 0 else np.zeros_like(up)
     print(f"\n== TARGETING (best ranker = {best}) ==")
     for k in (1, 2, 3, 5):
-        print(f"  top {k*10:>2}% of users -> {cum[k-1]*100:5.1f}% of positive incremental outcomes")
+        print(
+            f"  top {k * 10:>2}% of users -> {cum[k - 1] * 100:5.1f}% of positive incremental outcomes"
+        )
 
 
 def main():

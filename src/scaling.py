@@ -10,6 +10,7 @@ Outputs:
     results/tables/scaling_<outcome>.csv
     results/figures/scaling_qini_<outcome>.png
 """
+
 from __future__ import annotations
 
 import argparse
@@ -54,9 +55,15 @@ def run(outcome: str, cv: int, cf_estimators: int, eval_n: int) -> None:
             t0 = time.time()
             tau = fit_effect(name, est, Xn, Tn, Yn, X_ev)
             qc = qini_coefficient(tau, T_ev, Y_ev)
-            rows.append({"n_train": n, "estimator": name, "qini": qc,
-                         "fit_seconds": round(time.time() - t0, 1)})
-            print(f"  n={n:>9,} {name:14s} qini={qc:+.4f} ({time.time()-t0:.0f}s)", flush=True)
+            rows.append(
+                {
+                    "n_train": n,
+                    "estimator": name,
+                    "qini": qc,
+                    "fit_seconds": round(time.time() - t0, 1),
+                }
+            )
+            print(f"  n={n:>9,} {name:14s} qini={qc:+.4f} ({time.time() - t0:.0f}s)", flush=True)
 
     out = pd.DataFrame(rows)
     out.to_csv(C.TAB_DIR / f"scaling_{outcome}.csv", index=False)
@@ -71,9 +78,11 @@ def run(outcome: str, cv: int, cf_estimators: int, eval_n: int) -> None:
     plt.xscale("log")
     plt.xlabel("Training sample size (log scale)")
     plt.ylabel("Qini coefficient (fixed 1M eval set)")
-    plt.title(f"Estimator disagreement shrinks with data — {outcome}\n"
-              f"Qini spread: {spread.iloc[0]:.2f} at {SIZES[0]//1000}k "
-              f"-> {spread.iloc[-1]:.2f} at {list(spread.index)[-1]//1_000_000}M")
+    plt.title(
+        f"Estimator disagreement shrinks with data — {outcome}\n"
+        f"Qini spread: {spread.iloc[0]:.2f} at {SIZES[0] // 1000}k "
+        f"-> {spread.iloc[-1]:.2f} at {list(spread.index)[-1] // 1_000_000}M"
+    )
     plt.legend(fontsize=8)
     plt.grid(True, which="both", alpha=0.25)
     plt.tight_layout()
